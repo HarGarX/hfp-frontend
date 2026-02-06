@@ -1,61 +1,269 @@
 **Add your own guidelines here**
-<!--
+# 🏗️ Frontend Implementation Plan  
+## Household Financial Platform  
+### Milestone-Based Execution Guide
 
-System Guidelines
+This document breaks down the UI implementation into **clear, sequential milestones**.
 
-Use this file to provide the AI with rules and guidelines you want it to follow.
-This template outlines a few examples of things you can add. You can add your own sections and format it to suit your needs
+The UI design is **final and frozen**.
+All work is **refactor + integration**, not redesign.
 
-TIP: More context isn't always better. It can confuse the LLM. Try and add the most important rules you need
+Each milestone must be **fully completed and validated** before moving to the next.
 
-# General guidelines
+---
 
-Any general rules you want the AI to follow.
-For example:
+## 🚦 Global Rules (Apply to All Milestones)
 
-* Only use absolute positioning when necessary. Opt for responsive and well structured layouts that use flexbox and grid by default
-* Refactor code as you go to keep code clean
-* Keep file sizes small and put helper functions and components in their own files.
+- ❌ Do NOT change visual design (colors, spacing, typography, layout)
+- ❌ Do NOT introduce new UI patterns
+- ❌ Do NOT redesign screens
+- ✅ Refactor code only, not visuals
+- ✅ Follow `guidelines/Guidelines.md` strictly
 
---------------
+When in doubt:
+> Preserve the design → improve the code → document decisions
 
-# Design system guidelines
-Rules for how the AI should make generations look like your company's design system
+---
 
-Additionally, if you select a design system to use in the prompt box, you can reference
-your design system's components, tokens, variables and components.
-For example:
+# 🧱 Milestone 1 — Project Understanding & Design Lock
 
-* Use a base font-size of 14px
-* Date formats should always be in the format “Jun 10”
-* The bottom toolbar should only ever have a maximum of 4 items
-* Never use the floating action button with the bottom toolbar
-* Chips should always come in sets of 3 or more
-* Don't use a dropdown if there are 2 or fewer options
+### 🎯 Goal
+Establish a shared understanding of the project and lock the design contract.
 
-You can also create sub sections and add more specific details
-For example:
+### 📦 Scope
+- Review the full repository structure
+- Read `guidelines/Guidelines.md`
+- Review all existing UI screens
+- Identify existing components and pages
+
+### ✅ Completion Criteria
+- Design is treated as **final**
+- No redesign proposals
+- All future work assumes **visual immutability**
+
+### 🚫 Do NOT
+- Modify code
+- Refactor anything yet
+
+---
+
+# 🎨 Milestone 2 — Design System Consolidation
+
+### 🎯 Goal
+Ensure the entire UI uses **one design system**.
+
+### 📦 Scope
+- Identify shared UI primitives:
+  - Buttons
+  - Cards
+  - Inputs
+  - Modals
+  - Charts
+- Centralize them in:
+src/app/components/
+
+- Move duplicated styles into shared components
+- Normalize spacing, sizing, and variants
+
+### ✅ Completion Criteria
+- One button component per type
+- One card style reused everywhere
+- No visually different duplicates
+
+### 🚫 Do NOT
+- Change how components look
+- Introduce new variants
+
+---
+
+# 🧩 Milestone 3 — Component Cleanup & Reuse
+
+### 🎯 Goal
+Make components reusable, predictable, and maintainable.
+
+### 📦 Scope
+- Refactor components to be:
+- Prop-driven
+- Stateless where possible
+- Remove inline styles
+- Move constants to shared files
+- Ensure consistent naming
+
+### ✅ Completion Criteria
+- Components reused across pages
+- No page-specific styling inside components
+- Clean props interface
+
+### 🚫 Do NOT
+- Embed business logic in components
+- Style components differently per page
+
+---
+
+# 📐 Milestone 4 — Layout & Navigation Unification
+
+### 🎯 Goal
+Enforce a **single global layout** across the app.
+
+### 📦 Scope
+- Centralize layout logic
+- Ensure:
+- Sidebar is global
+- Top bar is shared
+- Main content area is consistent
+- Refactor pages to fit layout (not vice versa)
+
+### Location
+src/app/App.tsx
 
 
-## Button
-The Button component is a fundamental interactive element in our design system, designed to trigger actions or navigate
-users through the application. It provides visual feedback and clear affordances to enhance user experience.
+### ✅ Completion Criteria
+- All pages use the same layout shell
+- No layout duplication
+- Navigation works consistently
 
-### Usage
-Buttons should be used for important actions that users need to take, such as form submissions, confirming choices,
-or initiating processes. They communicate interactivity and should have clear, action-oriented labels.
+### 🚫 Do NOT
+- Create page-specific layouts
+- Hack spacing per page
 
-### Variants
-* Primary Button
-  * Purpose : Used for the main action in a section or page
-  * Visual Style : Bold, filled with the primary brand color
-  * Usage : One primary button per section to guide users toward the most important action
-* Secondary Button
-  * Purpose : Used for alternative or supporting actions
-  * Visual Style : Outlined with the primary color, transparent background
-  * Usage : Can appear alongside a primary button for less important actions
-* Tertiary Button
-  * Purpose : Used for the least important actions
-  * Visual Style : Text-only with no border, using primary color
-  * Usage : For actions that should be available but not emphasized
--->
+---
+
+# 📄 Milestone 5 — Pages Refactor & Cleanup
+
+### 🎯 Goal
+Ensure pages are thin and clean.
+
+### 📦 Scope
+- Refactor files under:
+src/app/pages/
+
+- Pages should:
+- Compose components
+- Contain minimal logic
+- Delegate UI to components
+
+### ✅ Completion Criteria
+- Pages are readable
+- No duplicated UI logic
+- Clear page responsibility
+
+### 🚫 Do NOT
+- Style directly inside pages
+- Duplicate components
+
+---
+
+# 👥 Milestone 6 — Global State & Role-Based Logic
+
+### 🎯 Goal
+Centralize household, user, and role logic.
+
+### 📦 Scope
+- Implement or refactor context in:
+src/app/context/
+
+- Handle:
+- Auth state
+- Household data
+- User roles
+
+### Rules
+- Roles affect visibility & actions only
+- UI structure remains identical
+
+### ✅ Completion Criteria
+- Role logic centralized
+- Conditional rendering works
+- No role-based layout changes
+
+---
+
+# 🔌 Milestone 7 — Data Layer & API Readiness
+
+### 🎯 Goal
+Prepare UI for backend integration.
+
+### 📦 Scope
+- Create mock services in:
+src/app/lib/
+
+- Remove hardcoded data from components
+- Define clear API contracts
+
+### ✅ Completion Criteria
+- UI data flows through services
+- Backend can be plugged in without UI refactor
+
+### 🚫 Do NOT
+- Call APIs directly inside components
+- Hardcode business data
+
+---
+
+# 🧪 Milestone 8 — UI States & Edge Cases
+
+### 🎯 Goal
+Ensure the UI is production-ready.
+
+### 📦 Scope
+- Add:
+- Loading states
+- Empty states
+- Error states
+- Use shared components only
+
+### ✅ Completion Criteria
+- No broken or blank states
+- UI behaves gracefully under all conditions
+
+---
+
+# 🧼 Milestone 9 — Code Quality & Consistency Audit
+
+### 🎯 Goal
+Clean and stabilize the codebase.
+
+### 📦 Scope
+- Remove unused files
+- Normalize naming
+- Eliminate magic numbers
+- Ensure folder responsibilities are respected
+
+### ✅ Completion Criteria
+- Codebase is clean and readable
+- No duplication
+- Clear ownership per folder
+
+---
+
+# 🔒 Milestone 10 — Final Validation & Freeze
+
+### 🎯 Goal
+Lock the UI for backend development.
+
+### 📦 Scope
+- Full walkthrough of the app
+- Verify all pages are reachable
+- Ensure UI matches design exactly
+
+### ✅ Completion Criteria
+- Design contract satisfied
+- Ready for backend wiring
+- No further UI refactors needed
+
+---
+
+## 🏁 Final Instruction
+
+Do not move to the next milestone until the current one is **fully complete**.
+
+If an issue is found late:
+➡️ Fix it in the **earliest relevant milestone**, not with hacks.
+
+---
+
+This UI is a **system-level asset**, not a prototype.
+
+Stability > cleverness  
+Consistency > speed  
+Design integrity > shortcuts
