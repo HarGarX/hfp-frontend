@@ -77,6 +77,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   // Initialize auth state from localStorage on mount
   useEffect(() => {
     initializeAuth();
+    
+    // Listen for unauthorized events from api-client
+    const handleUnauthorized = () => {
+      logout();
+    };
+    
+    window.addEventListener('unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('unauthorized', handleUnauthorized);
   }, []);
 
   const initializeAuth = async () => {
@@ -108,12 +116,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           currency: 'USD',
         });
       } catch (error) {
-        // Token invalid or expired, clear auth
-        console.error('Auth initialization failed:', error);
-        authService.logout();
-        setIsAuthenticated(false);
-        setCurrentUser(null);
-        setHousehold(null);
+        // Only clear auth if token is actually invalid
+        // During hot reload or backend restart, keep the user logged in
+        console.warn('Auth initialization failed (backend may be restarting):', error);
+        
+        // Use the stored user for now
+        const appUser: User = {
+          id: storedUser.id,
+          name: `${storedUser.first_name} ${storedUser.last_name}`,
+          email: storedUser.email,
+          role: mapBackendRole(storedUser.role),
+        };
+        
+        setCurrentUser(appUser);
+        setIsAuthenticated(true);
+        setHousehold({
+          id: 'h1',
+          name: 'My Household',
+          members: [appUser],
+          currency: 'USD',
+        });
       }
     }
   };

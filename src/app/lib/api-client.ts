@@ -42,13 +42,29 @@ class ApiClient {
       if (!response.ok) {
         // Try to get error message from response
         let errorMessage = `HTTP error! status: ${response.status}`;
+        let errorData: any = null;
+        
         if (isJson) {
-          const errorData = await response.json();
+          errorData = await response.json();
           errorMessage = errorData.message || errorData.error || errorMessage;
         } else {
           const text = await response.text();
           if (text) errorMessage = text;
         }
+        
+        // Don't logout on 401 during hot reload or backend restart
+        // Only logout on explicit auth failures (not network/connection errors)
+        if (response.status === 401 && !endpoint.includes('/auth/')) {
+          // Check if this is a real auth failure vs backend being down
+          if (errorData?.message?.toLowerCase().includes('token') || 
+              errorData?.message?.toLowerCase().includes('unauthorized')) {
+            // Clear token only on real auth failures
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user');
+            window.dispatchEvent(new Event('unauthorized'));
+          }
+        }
+        
         throw new Error(errorMessage);
       }
 
