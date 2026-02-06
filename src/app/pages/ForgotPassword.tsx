@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Label } from "../components/ui/Label";
+import { authService } from "../lib/auth.service";
 import { Lock, AlertCircle, CheckCircle2, ArrowLeft, Mail } from "lucide-react";
 
 export default function ForgotPassword() {
@@ -23,11 +24,15 @@ export default function ForgotPassword() {
 
     setIsLoading(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      await authService.forgotPassword({ email });
       setIsSubmitted(true);
-    }, 1000);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to send reset email. Please try again.';
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (isSubmitted) {

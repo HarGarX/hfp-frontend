@@ -6,13 +6,15 @@ import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Label } from "../components/ui/Label";
 import { useApp } from "../context/AppContext";
+import { authService } from "../lib/auth.service";
 import { Lock, AlertCircle, CheckCircle2 } from "lucide-react";
 
 export default function Signup() {
   const navigate = useNavigate();
   const { login } = useApp();
   const [formData, setFormData] = useState({
-    name: '',
+    firstName: '',
+    lastName: '',
     email: '',
     password: '',
     confirmPassword: '',
@@ -41,8 +43,13 @@ export default function Signup() {
     setError('');
 
     // Validation
-    if (!formData.name.trim()) {
-      setError('Please enter your full name');
+    if (!formData.firstName.trim()) {
+      setError('Please enter your first name');
+      return;
+    }
+
+    if (!formData.lastName.trim()) {
+      setError('Please enter your last name');
       return;
     }
 
@@ -51,8 +58,8 @@ export default function Signup() {
       return;
     }
 
-    if (formData.password.length < 8) {
-      setError('Password must be at least 8 characters');
+    if (formData.password.length < 6) {
+      setError('Password must be at least 6 characters');
       return;
     }
 
@@ -68,11 +75,23 @@ export default function Signup() {
 
     setIsLoading(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      login();
+    try {
+      const response = await authService.register({
+        email: formData.email,
+        password: formData.password,
+        first_name: formData.firstName,
+        last_name: formData.lastName,
+        household_name: `${formData.firstName} ${formData.lastName}'s Household`,
+      });
+      
+      login(response.user, response.access_token);
       navigate('/onboarding');
-    }, 1000);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Registration failed. Please try again.';
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleGoogleSignup = () => {
@@ -109,18 +128,33 @@ export default function Signup() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
-              <Input
-                id="name"
-                name="name"
-                type="text"
-                placeholder="Alex Smith"
-                value={formData.name}
-                onChange={handleChange}
-                disabled={isLoading}
-                required
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="firstName">First Name</Label>
+                <Input
+                  id="firstName"
+                  name="firstName"
+                  type="text"
+                  placeholder="Alex"
+                  value={formData.firstName}
+                  onChange={handleChange}
+                  disabled={isLoading}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="lastName">Last Name</Label>
+                <Input
+                  id="lastName"
+                  name="lastName"
+                  type="text"
+                  placeholder="Smith"
+                  value={formData.lastName}
+                  onChange={handleChange}
+                  disabled={isLoading}
+                  required
+                />
+              </div>
             </div>
 
             <div className="space-y-2">

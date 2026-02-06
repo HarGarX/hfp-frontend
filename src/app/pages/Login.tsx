@@ -6,6 +6,7 @@ import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Label } from "../components/ui/Label";
 import { useApp } from "../context/AppContext";
+import { authService } from "../lib/auth.service";
 import { Lock, AlertCircle } from "lucide-react";
 
 export default function Login() {
@@ -21,16 +22,16 @@ export default function Login() {
     setError('');
     setIsLoading(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      if (email && password) {
-        login();
-        navigate('/dashboard');
-      } else {
-        setError('Please enter both email and password');
-        setIsLoading(false);
-      }
-    }, 800);
+    try {
+      const response = await authService.login({ email, password });
+      login(response.user, response.access_token);
+      navigate('/dashboard');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Login failed. Please try again.';
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleGoogleLogin = () => {

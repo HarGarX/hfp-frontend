@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { authService, type User as ApiUser } from '../lib/auth.service';
 
 // --- Types ---
 export type Role = 'Head' | 'Partner' | 'Child' | 'Guest' | 'Admin';
@@ -9,6 +10,7 @@ export interface User {
   name: string;
   role: Role;
   avatarUrl?: string;
+  email?: string;
 }
 
 export interface Household {
@@ -26,10 +28,11 @@ export interface AppState {
 }
 
 interface AppContextType extends AppState {
-  login: (role?: Role) => void;
+  login: (user: ApiUser, token: string) => void;
   logout: () => void;
   setRole: (role: Role) => void;
   updateHouseholdName: (name: string) => void;
+  initializeAuth: () => Promise<void>;
 }
 
 // --- Mock Data ---
@@ -49,23 +52,99 @@ const MOCK_HOUSEHOLD: Household = {
 // --- Context ---
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+// Helper function to map backend role to frontend role
+const mapBackendRole = (backendRole: string): Role => {
+  switch (backendRole) {
+    case 'ADMIN':
+      return 'Admin';
+    case 'HOUSEHOLD_ADMIN':
+      return 'Head';
+    case 'MEMBER':
+      return 'Partner';
+    case 'VIEWER':
+      return 'Child';
+    default:
+      return 'Guest';
+  }
+};
+
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const [currentUser, setCurrentUser] = useState<User | null>(null); // Start logged out
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [household, setHousehold] = useState<Household | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false); // Start unauthenticated
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
-  const login = (role: Role = 'Head') => {
+  // Initialize auth state from localStorage on mount
+  useEffect(() => {
+    initializeAuth();
+  }, []);
+
+  const initializeAuth = async () => {
+    const token = authService.getToken();
+    const storedUser = authService.getStoredUser();
+    
+    if (token && storedUser) {
+      try {
+        // Verify token is still valid by fetching current user
+        const currentUserData = await authService.getCurrentUser();
+        
+        // Convert API user to app user format
+        const appUser: User = {
+          id: currentUserData.id,
+          name: `${currentUserData.first_name} ${currentUserData.last_name}`,
+          email: currentUserData.email,
+          role: mapBackendRole(currentUserData.role),
+        };
+        
+        setCurrentUser(appUser);
+        setIsAuthenticated(true);
+        
+        // TODO: Fetch household data
+        // For now, set mock household
+        setHousehold({
+          id: 'h1',
+          name: 'My Household',
+          members: [appUser],
+          currency: 'USD',
+        });
+      } catch (error) {
+        // Token invalid or expired, clear auth
+        console.error('Auth initialization failed:', error);
+        authService.logout();
+        setIsAuthenticated(false);
+        setCurrentUser(null);
+        setHousehold(null);
+      }
+    }
+  };
+
+  const login = (user: ApiUser, token: string) => {
+    // Convert API user to app user format
+    const appUser: User = {
+      id: user.id,
+      name: `${user.first_name} ${user.last_name}`,
+      email: user.email,
+      role: mapBackendRole(user.role),
+    };
+    
+    setCurrentUser(appUser);
     setIsAuthenticated(true);
-    // Find mock user or create temp
-    const user = MOCK_USERS.find(u => u.role === role) || MOCK_USERS[0];
-    setCurrentUser({ ...user, role });
-    setHousehold(MOCK_HOUSEHOLD);
+    
+    // TODO: Fetch household data from API
+    // For now, create a basic household
+    setHousehold({
+      id: 'h1',
+      name: 'My Household',
+      members: [appUser],
+      currency: 'USD',
+    });
   };
 
   const logout = () => {
+    authService.logout();
     setIsAuthenticated(false);
     setCurrentUser(null);
+    setHousehold(null);
   };
 
   const setRole = (role: Role) => {
@@ -91,6 +170,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         logout,
         setRole,
         updateHouseholdName,
+        initializeAuth,
       }}
     >
       {children}
