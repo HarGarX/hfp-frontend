@@ -1,13 +1,15 @@
 import React from 'react';
+import { Link } from 'react-router';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { Plus, Target, Calendar, TrendingUp } from "lucide-react";
 
-const GoalCard = ({ title, target, current, deadline, icon: Icon, color }: any) => {
+const GoalCard = ({ id, title, target, current, deadline, icon: Icon, color }: any) => {
     const percentage = Math.min(100, Math.round((current / target) * 100));
     
     return (
-        <Card className="flex flex-col">
+        <Link to={`/goals/${id}`}>
+          <Card className="flex flex-col hover:shadow-lg transition-shadow cursor-pointer">
             <CardHeader className="pb-4">
                 <div className="flex justify-between items-start">
                     <div className={`p-3 rounded-xl ${color.bg} ${color.text}`}>
@@ -40,9 +42,10 @@ const GoalCard = ({ title, target, current, deadline, icon: Icon, color }: any) 
                  </div>
             </CardContent>
             <CardFooter className="pt-0">
-                <Button className="w-full" variant="outline">Contribute</Button>
+                <Button className="w-full" variant="outline" onClick={(e) => e.preventDefault()}>Contribute</Button>
             </CardFooter>
-        </Card>
+          </Card>
+        </Link>
     );
 }
 
@@ -62,6 +65,7 @@ export default function Goals() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <GoalCard 
+            id="1"
             title="Emergency Fund" 
             target={15000} 
             current={12500} 
@@ -70,6 +74,7 @@ export default function Goals() {
             color={{ bg: 'bg-emerald-50', text: 'text-emerald-600', bar: 'bg-emerald-500' }}
           />
           <GoalCard 
+            id="2"
             title="Summer Vacation" 
             target={5000} 
             current={1200} 
@@ -78,6 +83,7 @@ export default function Goals() {
             color={{ bg: 'bg-blue-50', text: 'text-blue-600', bar: 'bg-blue-500' }}
           />
           <GoalCard 
+            id="3"
             title="New Home Downpayment" 
             target={80000} 
             current={32000} 

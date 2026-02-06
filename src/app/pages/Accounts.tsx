@@ -1,11 +1,12 @@
 import React from 'react';
+import { Link } from 'react-router';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { Badge } from "../components/ui/Badge";
 import { Plus, CreditCard, Building, Wallet, MoreHorizontal, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 
-const AccountCard = ({ type, name, balance, number, color }: any) => (
+const AccountCard = ({ id, type, name, balance, number, color }: any) => (
     <Card className="overflow-hidden hover:shadow-md transition-shadow">
         <div className={`h-2 w-full ${color}`}></div>
         <CardContent className="p-6">
@@ -27,9 +28,11 @@ const AccountCard = ({ type, name, balance, number, color }: any) => (
         </CardContent>
         <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
             <span className="text-xs text-slate-500 font-medium">Updated 2h ago</span>
-            <Button variant="ghost" size="sm" className="h-auto p-0 text-indigo-600 hover:text-indigo-700 hover:bg-transparent font-medium text-xs flex items-center gap-1">
-                View Details <ArrowRight className="h-3 w-3" />
-            </Button>
+            <Link to={`/accounts/${id}`}>
+                <Button variant="ghost" size="sm" className="h-auto p-0 text-indigo-600 hover:text-indigo-700 hover:bg-transparent font-medium text-xs flex items-center gap-1">
+                    View Details <ArrowRight className="h-3 w-3" />
+                </Button>
+            </Link>
         </div>
     </Card>
 )
@@ -51,20 +54,20 @@ export default function Accounts() {
       <div className="space-y-6">
           <h2 className="text-lg font-semibold text-slate-900">Liquid Assets</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <AccountCard type="bank" name="Main Checking" balance="$8,450.20" number="4582" color="bg-indigo-500" />
-              <AccountCard type="bank" name="Joint Savings" balance="$24,100.00" number="9921" color="bg-emerald-500" />
-              <AccountCard type="cash" name="Petty Cash" balance="$450.00" number="--" color="bg-slate-500" />
+              <AccountCard id="1" type="bank" name="Main Checking" balance="$8,450.20" number="4582" color="bg-indigo-500" />
+              <AccountCard id="2" type="bank" name="Joint Savings" balance="$24,100.00" number="9921" color="bg-emerald-500" />
+              <AccountCard id="3" type="cash" name="Petty Cash" balance="$450.00" number="--" color="bg-slate-500" />
           </div>
 
           <h2 className="text-lg font-semibold text-slate-900 mt-8">Investments</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <AccountCard type="bank" name="Vanguard Index" balance="$105,240.55" number="1122" color="bg-blue-500" />
-              <AccountCard type="bank" name="Kids Education Fund" balance="$12,500.00" number="5543" color="bg-sky-500" />
+              <AccountCard id="4" type="bank" name="Vanguard Index" balance="$105,240.55" number="1122" color="bg-blue-500" />
+              <AccountCard id="5" type="bank" name="Kids Education Fund" balance="$12,500.00" number="5543" color="bg-sky-500" />
           </div>
 
            <h2 className="text-lg font-semibold text-slate-900 mt-8">Liabilities</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <AccountCard type="credit" name="Amex Platinum" balance="-$1,240.00" number="8876" color="bg-rose-500" />
+              <AccountCard id="6" type="credit" name="Amex Platinum" balance="-$1,240.00" number="8876" color="bg-rose-500" />
           </div>
       </div>
     </div>

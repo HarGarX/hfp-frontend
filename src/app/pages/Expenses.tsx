@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { Badge } from "../components/ui/Badge";
@@ -96,7 +97,8 @@ export default function Expenses() {
                       const categoryInfo = EXPENSE_CATEGORIES.find(c => c.name === tx.category) || EXPENSE_CATEGORIES[0];
                       const Icon = categoryInfo.icon;
                       return (
-                        <div key={tx.id} className="flex items-center justify-between p-4 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100 group">
+                        <Link key={tx.id} to={`/transactions/${tx.id}`}>
+                          <div className="flex items-center justify-between p-4 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100 group">
                              <div className="flex items-center gap-4">
                                  <div className={`h-12 w-12 rounded-full flex items-center justify-center ${categoryInfo.color}`}>
                                      <Icon className="h-5 w-5" />
@@ -113,7 +115,8 @@ export default function Expenses() {
                                  <p className="font-bold text-slate-900">-${tx.amount.toFixed(2)}</p>
                                  <p className="text-xs text-slate-400 capitalize">{tx.status}</p>
                              </div>
-                        </div>
+                          </div>
+                        </Link>
                       )
                   })}
               </div>

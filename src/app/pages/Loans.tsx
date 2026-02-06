@@ -1,10 +1,11 @@
 import React from 'react';
+import { Link } from 'react-router';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { Badge } from "../components/ui/Badge";
 import { Landmark, AlertCircle, CheckCircle2 } from "lucide-react";
 
-const LoanItem = ({ title, provider, balance, original, rate, monthly, status }: any) => {
+const LoanItem = ({ id, title, provider, balance, original, rate, monthly, status }: any) => {
     const progress = ((original - balance) / original) * 100;
     
     return (
@@ -45,7 +46,9 @@ const LoanItem = ({ title, provider, balance, original, rate, monthly, status }:
                     </div>
                     
                     <div>
-                         <Button variant="outline">Details</Button>
+                         <Link to={`/loans/${id}`}>
+                            <Button variant="outline">Details</Button>
+                         </Link>
                     </div>
                 </div>
             </CardContent>
@@ -92,6 +95,7 @@ export default function Loans() {
       <div className="space-y-4">
           <h2 className="text-lg font-semibold text-slate-900">Active Loans</h2>
           <LoanItem 
+             id="1"
              title="Home Mortgage" 
              provider="Chase Bank" 
              balance={210000} 
@@ -101,6 +105,7 @@ export default function Loans() {
              status="Good"
           />
           <LoanItem 
+             id="2"
              title="Tesla Model Y" 
              provider="Tesla Finance" 
              balance={28000} 
@@ -110,6 +115,7 @@ export default function Loans() {
              status="Good"
           />
            <LoanItem 
+             id="3"
              title="Student Loan" 
              provider="Navient" 
              balance={7000} 
