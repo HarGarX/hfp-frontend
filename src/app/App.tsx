@@ -13,7 +13,9 @@ import Insights from './pages/Insights';
 import Simulation from './pages/Simulation';
 import Notifications from './pages/Notifications';
 import Settings from './pages/Settings';
-import Auth from './pages/Auth';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import ForgotPassword from './pages/ForgotPassword';
 import Onboarding from './pages/Onboarding';
 import Households from './pages/Households';
 import Profile from './pages/Profile';
@@ -41,13 +43,18 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 function AppContent() {
+  const { isAuthenticated } = useApp();
+  
   return (
     <Routes>
-      <Route path="/login" element={<Auth mode="login" />} />
-      <Route path="/signup" element={<Auth mode="signup" />} />
+      {/* Public Routes */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/onboarding" element={<Onboarding />} />
       
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      {/* Root redirect based on auth status */}
+      <Route path="/" element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />} />
       
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/accounts" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />

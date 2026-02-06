@@ -50,9 +50,9 @@ const MOCK_HOUSEHOLD: Household = {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const [currentUser, setCurrentUser] = useState<User | null>(MOCK_USERS[0]); // Default logged in for demo ease, or null
-  const [household, setHousehold] = useState<Household | null>(MOCK_HOUSEHOLD);
-  const [isAuthenticated, setIsAuthenticated] = useState(true); // Default true for demo
+  const [currentUser, setCurrentUser] = useState<User | null>(null); // Start logged out
+  const [household, setHousehold] = useState<Household | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false); // Start unauthenticated
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   const login = (role: Role = 'Head') => {
@@ -60,6 +60,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     // Find mock user or create temp
     const user = MOCK_USERS.find(u => u.role === role) || MOCK_USERS[0];
     setCurrentUser({ ...user, role });
+    setHousehold(MOCK_HOUSEHOLD);
   };
 
   const logout = () => {
