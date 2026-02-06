@@ -14,7 +14,10 @@ import {
   LogOut,
   Menu,
   X,
-  User as UserIcon
+  User as UserIcon,
+  Home,
+  Tag,
+  FileText
 } from "lucide-react"
 import { useApp } from "../../context/AppContext"
 import { Button } from "../ui/Button"
@@ -65,13 +68,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
     { to: "/accounts", icon: Wallet, label: "Accounts" },
     { to: "/expenses", icon: CreditCard, label: "Expenses" },
+    { to: "/categories", icon: Tag, label: "Categories" },
     { to: "/goals", icon: Target, label: "Goals" },
     { to: "/loans", icon: Landmark, label: "Loans" },
     { to: "/insights", icon: TrendingUp, label: "Insights" },
     { to: "/simulation", icon: Activity, label: "Simulation" },
+    { to: "/reports", icon: FileText, label: "Reports" },
   ]
 
   const secondaryNavItems = [
+    { to: "/households", icon: Home, label: "Households" },
     { to: "/notifications", icon: Bell, label: "Notifications" },
     { to: "/settings", icon: Settings, label: "Settings" },
   ]
@@ -123,22 +129,38 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
         {/* User Profile */}
         <div className="p-4 border-t border-slate-100">
-          <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
-             {currentUser?.avatarUrl ? (
-                <img src={currentUser.avatarUrl} alt={currentUser.name} className="h-9 w-9 rounded-full object-cover border border-slate-200" />
-             ) : (
-                <div className="h-9 w-9 rounded-full bg-slate-200 flex items-center justify-center text-slate-600">
-                  <UserIcon className="h-5 w-5" />
-                </div>
-             )}
-             <div className="flex-1 min-w-0">
-               <p className="text-sm font-medium text-slate-900 truncate">{currentUser?.name || "Guest"}</p>
-               <p className="text-xs text-slate-500 truncate">{currentUser?.role || "Viewer"}</p>
-             </div>
-             <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-red-500" onClick={logout}>
-               <LogOut className="h-4 w-4" />
-             </Button>
-          </div>
+          <NavLink
+            to="/profile"
+            className={({ isActive }) =>
+              cn(
+                "flex items-center gap-3 p-2 rounded-lg transition-colors",
+                isActive ? "bg-indigo-50" : "hover:bg-slate-50"
+              )
+            }
+          >
+            <div className="flex items-center gap-3 flex-1">
+               {currentUser?.avatarUrl ? (
+                  <img src={currentUser.avatarUrl} alt={currentUser.name} className="h-9 w-9 rounded-full object-cover border border-slate-200" />
+               ) : (
+                  <div className="h-9 w-9 rounded-full bg-slate-200 flex items-center justify-center text-slate-600">
+                    <UserIcon className="h-5 w-5" />
+                  </div>
+               )}
+               <div className="flex-1 min-w-0">
+                 <p className="text-sm font-medium text-slate-900 truncate">{currentUser?.name || "Guest"}</p>
+                 <p className="text-xs text-slate-500 truncate">{currentUser?.role || "Viewer"}</p>
+               </div>
+            </div>
+          </NavLink>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="w-full mt-2 text-slate-600 hover:text-red-600 justify-start gap-2" 
+            onClick={logout}
+          >
+            <LogOut className="h-4 w-4" />
+            Logout
+          </Button>
         </div>
       </aside>
 

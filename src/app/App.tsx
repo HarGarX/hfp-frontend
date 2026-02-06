@@ -15,6 +15,10 @@ import Notifications from './pages/Notifications';
 import Settings from './pages/Settings';
 import Auth from './pages/Auth';
 import Onboarding from './pages/Onboarding';
+import Households from './pages/Households';
+import Profile from './pages/Profile';
+import Categories from './pages/Categories';
+import Reports from './pages/Reports';
 
 // Protected Route Guard
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
@@ -50,6 +54,10 @@ function AppContent() {
       <Route path="/simulation" element={<ProtectedRoute><Simulation /></ProtectedRoute>} />
       <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+      <Route path="/households" element={<ProtectedRoute><Households /></ProtectedRoute>} />
+      <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+      <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
+      <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
     </Routes>
   );
 }
