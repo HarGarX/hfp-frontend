@@ -67,7 +67,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const navItems = [
     { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
     { to: "/accounts", icon: Wallet, label: "Accounts" },
-    { to: "/expenses", icon: CreditCard, label: "Expenses" },
+    { to: "/transactions", icon: CreditCard, label: "Transactions" },
     { to: "/categories", icon: Tag, label: "Categories" },
     { to: "/goals", icon: Target, label: "Goals" },
     { to: "/loans", icon: Landmark, label: "Loans" },

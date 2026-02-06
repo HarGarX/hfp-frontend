@@ -5,7 +5,7 @@ import { Button } from "../components/ui/Button";
 import { Badge } from "../components/ui/Badge";
 import { Input } from "../components/ui/Input";
 import { Search, Filter, Download, Plus, ShoppingCart, Home, Car, Utensils, Zap, Coffee, ArrowUpRight, RefreshCw, AlertCircle, TrendingDown, TrendingUp } from "lucide-react";
-import { expensesService, Transaction, TransactionSummary } from "../lib/expenses.service";
+import { transactionsService, Transaction, TransactionSummary } from "../lib/transactions.service";
 import { accountsService } from "../lib/accounts.service";
 import { TransactionModal } from "../components/ui/TransactionModal";
 
@@ -44,12 +44,12 @@ export default function Expenses() {
       const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
 
       const [transactionsData, summaryData, accountsData] = await Promise.all([
-        expensesService.getTransactions({ 
+        transactionsService.getTransactions({ 
           limit: 50,
           start_date: startOfMonth,
           end_date: endOfMonth,
         }),
-        expensesService.getTransactionSummary(startOfMonth, endOfMonth),
+        transactionsService.getTransactionSummary(startOfMonth, endOfMonth),
         accountsService.getAccounts({ limit: 100 }),
       ]);
 
@@ -57,9 +57,9 @@ export default function Expenses() {
       setSummary(summaryData);
       setAccounts(accountsData.accounts.map(a => ({ id: a.id, name: a.name })));
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to load expenses';
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load transactions';
       setError(errorMessage);
-      console.error('Error loading expenses:', err);
+      console.error('Error loading transactions:', err);
     } finally {
       setIsLoading(false);
     }
@@ -70,7 +70,7 @@ export default function Expenses() {
   }, []);
 
   const handleCreateTransaction = async (data: any) => {
-    await expensesService.createTransaction(data);
+    await transactionsService.createTransaction(data);
     await loadData();
   };
 
@@ -110,7 +110,7 @@ export default function Expenses() {
         <Card className="border-rose-200 bg-rose-50">
           <CardContent className="p-6 text-center">
             <AlertCircle className="h-12 w-12 text-rose-600 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-rose-900 mb-2">Error Loading Expenses</h3>
+            <h3 className="text-lg font-semibold text-rose-900 mb-2">Error Loading Transactions</h3>
             <p className="text-rose-700 mb-4">{error}</p>
             <Button onClick={loadData}>Try Again</Button>
           </CardContent>
@@ -123,8 +123,8 @@ export default function Expenses() {
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Expenses</h1>
-          <p className="text-slate-500 mt-1">Track every penny with clarity.</p>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Transactions</h1>
+          <p className="text-slate-500 mt-1">Track your income and expenses with clarity.</p>
         </div>
         <div className="flex gap-3">
           <Button variant="outline" onClick={loadData} disabled={isLoading}>
@@ -152,7 +152,7 @@ export default function Expenses() {
             <div className="mt-2 text-sm text-slate-500">
               {summary && summary.totalExpenses !== 0 && (
                 <span className="text-rose-600 font-medium inline-flex items-center">
-                  <TrendingDown className="h-3 w-3 mr-1"/> Expenses
+                  <TrendingDown className="h-3 w-3 mr-1"/> Total Expenses
                 </span>
               )}
             </div>

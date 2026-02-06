@@ -4,7 +4,7 @@ import { Button } from "./Button";
 import { Input } from "./Input";
 import { Label } from "./Label";
 import { X } from "lucide-react";
-import { TransactionType, TransactionStatus, CreateTransactionPayload, UpdateTransactionPayload } from "../../lib/expenses.service";
+import { TransactionType, TransactionStatus, CreateTransactionPayload, UpdateTransactionPayload } from "../../lib/transactions.service";
 
 interface TransactionModalProps {
   isOpen: boolean;

@@ -6,7 +6,7 @@ import { Badge } from "../components/ui/Badge";
 import { ArrowLeft, Edit, Trash2, RefreshCw, TrendingUp, TrendingDown, AlertCircle } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { accountsService, Account } from "../lib/accounts.service";
-import { expensesService, Transaction } from "../lib/expenses.service";
+import { transactionsService, Transaction } from "../lib/transactions.service";
 import { AccountModal } from "../components/ui/AccountModal";
 
 export default function AccountDetail() {
@@ -26,7 +26,7 @@ export default function AccountDetail() {
     try {
       const [accountData, transactionsData] = await Promise.all([
         accountsService.getAccountById(id),
-        expensesService.getTransactions({ account_id: id, limit: 10 }),
+        transactionsService.getTransactions({ account_id: id, limit: 10 }),
       ]);
       setAccount(accountData);
       setTransactions(transactionsData.transactions);
@@ -290,7 +290,7 @@ export default function AccountDetail() {
                 <div className="text-center pt-4">
                   <Button
                     variant="outline"
-                    onClick={() => navigate('/expenses', { state: { accountId: account?.id } })}
+                    onClick={() => navigate('/transactions', { state: { accountId: account?.id } })}
                     className="text-sm"
                   >
                     View All Transactions

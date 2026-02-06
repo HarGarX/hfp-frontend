@@ -115,7 +115,7 @@ export interface TransactionListResponse {
   total_pages: number;
 }
 
-class ExpensesService {
+class TransactionsService {
   async getTransactions(params?: TransactionQueryParams): Promise<TransactionListResponse> {
     const queryParams = new URLSearchParams();
     
@@ -170,4 +170,4 @@ class ExpensesService {
   }
 }
 
-export const expensesService = new ExpensesService();
+export const transactionsService = new TransactionsService();

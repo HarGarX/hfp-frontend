@@ -209,7 +209,7 @@ export default function Categories() {
           size="sm" 
           onClick={() => setFilter('expense')}
         >
-          Expenses
+          Expense Categories
         </Button>
         <Button 
           variant={filter === 'income' ? 'primary' : 'ghost'} 
