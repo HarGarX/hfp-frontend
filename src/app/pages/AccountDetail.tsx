@@ -6,12 +6,14 @@ import { Badge } from "../components/ui/Badge";
 import { ArrowLeft, Edit, Trash2, RefreshCw, TrendingUp, TrendingDown, AlertCircle } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { accountsService, Account } from "../lib/accounts.service";
+import { expensesService, Transaction } from "../lib/expenses.service";
 import { AccountModal } from "../components/ui/AccountModal";
 
 export default function AccountDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [account, setAccount] = useState<Account | null>(null);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -22,8 +24,12 @@ export default function AccountDetail() {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await accountsService.getAccountById(id);
-      setAccount(data);
+      const [accountData, transactionsData] = await Promise.all([
+        accountsService.getAccountById(id),
+        expensesService.getTransactions({ account_id: id, limit: 10 }),
+      ]);
+      setAccount(accountData);
+      setTransactions(transactionsData.transactions);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to load account';
       setError(errorMessage);
@@ -234,6 +240,65 @@ export default function AccountDetail() {
               </p>
             </div>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Recent Transactions */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Transactions</CardTitle>
+          <CardDescription>Latest 10 transactions for this account</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {transactions.length === 0 ? (
+            <div className="text-center py-8 text-slate-500">
+              <p>No transactions found for this account</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {transactions.map((tx) => (
+                <div key={tx.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="font-medium text-slate-900">{tx.description || 'No description'}</p>
+                      <Badge 
+                        variant={tx.transaction_type === 'income' ? 'success' : 'default'}
+                        className="text-xs"
+                      >
+                        {tx.transaction_type}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-4 mt-1 text-sm text-slate-600">
+                      <span>{new Date(tx.date).toLocaleDateString()}</span>
+                      {tx.merchant && <span>• {tx.merchant}</span>}
+                      {tx.category && <span>• {tx.category.name}</span>}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className={`text-lg font-semibold ${
+                      tx.transaction_type === 'income' 
+                        ? 'text-green-600' 
+                        : 'text-slate-900'
+                    }`}>
+                      {tx.transaction_type === 'income' ? '+' : '-'}${Math.abs(Number(tx.amount)).toFixed(2)}
+                    </p>
+                    <p className="text-xs text-slate-500 capitalize">{tx.status}</p>
+                  </div>
+                </div>
+              ))}
+              {transactions.length >= 10 && (
+                <div className="text-center pt-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => navigate('/expenses', { state: { accountId: account?.id } })}
+                    className="text-sm"
+                  >
+                    View All Transactions
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
 

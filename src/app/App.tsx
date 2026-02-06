@@ -32,8 +32,20 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   // BUT Router is also needed.
   // The hierarchy in App() below is Provider -> Router -> AppContent -> Routes
   // So ProtectedRoute is inside Router context.
-  const { isAuthenticated } = useApp();
+  const { isAuthenticated, isInitializing } = useApp();
   const location = useLocation();
+
+  // Show loading state while checking authentication
+  if (isInitializing) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
+          <p className="mt-4 text-slate-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
@@ -43,7 +55,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 function AppContent() {
-  const { isAuthenticated } = useApp();
+  const { isAuthenticated, isInitializing } = useApp();
   
   return (
     <Routes>
@@ -53,8 +65,19 @@ function AppContent() {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/onboarding" element={<Onboarding />} />
       
-      {/* Root redirect based on auth status */}
-      <Route path="/" element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />} />
+      {/* Root redirect based on auth status - wait for initialization */}
+      <Route path="/" element={
+        isInitializing ? (
+          <div className="flex items-center justify-center min-h-screen">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
+              <p className="mt-4 text-slate-600">Loading...</p>
+            </div>
+          </div>
+        ) : (
+          <Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />
+        )
+      } />
       
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/accounts" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />

@@ -24,6 +24,7 @@ export interface AppState {
   currentUser: User | null;
   household: Household | null;
   isAuthenticated: boolean;
+  isInitializing: boolean;
   theme: 'light' | 'dark';
 }
 
@@ -72,6 +73,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [household, setHousehold] = useState<Household | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isInitializing, setIsInitializing] = useState(true);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   // Initialize auth state from localStorage on mount
@@ -88,6 +90,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const initializeAuth = async () => {
+    setIsInitializing(true);
     const token = authService.getToken();
     const storedUser = authService.getStoredUser();
     
@@ -138,6 +141,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
       }
     }
+    setIsInitializing(false);
   };
 
   const login = (user: ApiUser, token: string) => {
@@ -187,6 +191,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         currentUser,
         household,
         isAuthenticated,
+        isInitializing,
         theme,
         login,
         logout,
