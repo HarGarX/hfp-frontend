@@ -1,11 +1,34 @@
+# HFP Frontend — Home Financial Platform Dashboard
 
-  # Household Financial Platform Design
+> React dashboard for the Home Financial Platform — a multi-tenant household financial management system.
 
-  This is a code bundle for Household Financial Platform Design. The original project is available at https://www.figma.com/design/fBMZjjI0fv8D7PXqJMfrKR/Household-Financial-Platform-Design.
+## Tech Stack
 
-  ## Running the code
+- **Framework:** React 18, TypeScript, Vite
+- **UI:** MUI v7, Radix UI, Tailwind CSS v4
+- **State/Forms:** react-hook-form
+- **Charts:** Recharts
+- **DnD:** react-dnd
+- **Routing:** react-router-dom v7
+- **Backend:** Supabase JS client (`@supabase/supabase-js`)
+- **Monitoring:** Sentry
+- **Animations:** Motion (Framer Motion)
 
-  Run `npm i` to install the dependencies.
+## Features
 
-  Run `npm run dev` to start the development server.
-  
+- Multi-tenant household financial dashboard
+- Expense tracking and analytics
+- Loan/BNPL management interface
+- Savings goals visualization
+- Financial simulations
+- Drag-and-drop widget system
+- Feature-toggled UI components
+
+## Getting Started
+
+```bash
+pnpm install
+pnpm dev
+```
+
+> Note: Originally exported from Figma Make. See the original design file for reference.
